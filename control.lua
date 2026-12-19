@@ -12,9 +12,9 @@ local base_splitters = assert(mod_data.data.base_splitters, "ERROR: data.base_sp
 local splitter_ids = assert(mod_data.data.splitter_ids, "ERROR: data.splitter_ids for splitter-utils not found!")
 local modded_splitters = assert(mod_data.data.modded_splitters, "ERROR: data.modded_splitters for splitter-utils not found!")
 
-local event_filter = {{filter = "type", type = "splitter"}, {filter = "ghost_type", type = "splitter"}}
+local event_filter = { { filter = "type", type = "splitter" }, { filter = "ghost_type", type = "splitter" } }
 
-script.on_configuration_changed(function ()
+script.on_configuration_changed(function()
   for _, player in pairs(game.players) do
     if player.gui.relative["splitter-utils-ui"] then
       player.gui.relative["splitter-utils-ui"].destroy()
@@ -55,7 +55,7 @@ local function replace(old_entity, player_index, new_id)
     spawn_decorations = false,
     raise_built = true,
     fast_replace = true,
-    spill = false
+    spill = false,
   }
   local control_behavior = old_entity.get_control_behavior()
   local control_data = control_behavior and {
@@ -65,7 +65,7 @@ local function replace(old_entity, player_index, new_id)
     set_output_side = control_behavior.set_output_side,
     output_left_condition = control_behavior.output_left_condition,
     output_right_condition = control_behavior.output_right_condition,
-    set_filter = control_behavior.set_filter
+    set_filter = control_behavior.set_filter,
   }
   local filter = old_entity.splitter_filter
   local input_priority = old_entity.splitter_input_priority
@@ -161,7 +161,7 @@ end
 
 -- copy paste settings, but change the mode if they are different
 ---@param event EventData.on_entity_settings_pasted
-script.on_event(defines.events.on_entity_settings_pasted, function (event)
+script.on_event(defines.events.on_entity_settings_pasted, function(event)
 
   local source_id = splitter_ids[event.source.name == "entity-ghost" and event.source.ghost_name or event.source.name]
   local destination_id = splitter_ids[event.destination.name == "entity-ghost" and event.destination.ghost_name or event.destination.name]
@@ -173,7 +173,7 @@ script.on_event(defines.events.on_entity_settings_pasted, function (event)
     -- two different styles, need to swap the destination to match the source
     local entity = event.destination
     local player = game.get_player(event.player_index)
-    local item = entity.type ~= "entity-ghost" and {name = entity.prototype.mineable_properties.products[1].name, quality = entity.quality}
+    local item = entity.type ~= "entity-ghost" and { name = entity.prototype.mineable_properties.products[1].name, quality = entity.quality }
     local amount = item and player.get_main_inventory() and player.get_main_inventory().get_item_count(item)
     replace(entity, event.player_index, source_id)
     if item and player.controller_type ~= defines.controllers.remote then
@@ -186,7 +186,7 @@ script.on_event(defines.events.on_entity_settings_pasted, function (event)
     end
   end
 
-  game.get_player(event.player_index).play_sound{path = "utility/entity_settings_pasted"}
+  game.get_player(event.player_index).play_sound { path = "utility/entity_settings_pasted" }
 end)
 
 local bitmask = {
@@ -196,7 +196,7 @@ local bitmask = {
 
 -- update gui events
 ---@param event EventData.on_gui_checked_state_changed
-script.on_event(defines.events.on_gui_checked_state_changed, function (event)
+script.on_event(defines.events.on_gui_checked_state_changed, function(event)
   if event.element.get_mod() ~= "splitter-utils" then return end
   local player = game.get_player(event.player_index)
   local entity = player.opened
@@ -205,7 +205,7 @@ script.on_event(defines.events.on_gui_checked_state_changed, function (event)
     tags["splitter-utils"] = (tags["splitter-utils"] or 0) + (event.element.state and 1 or -1) * 2 ^ bitmask[event.element.name]
     entity.tags = tags
   elseif base_splitters[entity.name] then
-    local item = {name = entity.prototype.mineable_properties.products[1].name, quality = entity.quality}
+    local item = { name = entity.prototype.mineable_properties.products[1].name, quality = entity.quality }
     local amount = player.get_main_inventory() and player.get_main_inventory().get_item_count(item)
     replace(entity, event.player_index, splitter_ids[entity.name] + (event.element.state and 1 or -1) * 2 ^ bitmask[event.element.name])
     if player.controller_type ~= defines.controllers.remote then
@@ -254,13 +254,13 @@ local function on_built(event)
   local entity = event.entity
   local id = event.tags and event.tags["splitter-utils"] or
     just_destroyed.tick == event.tick and masking[just_destroyed.event] == event.name and just_destroyed.id or player and (
-    (player.mod_settings["su-eil-default"].value and 1 or 0) +
-    (player.mod_settings["su-eol-default"].value and 2 or 0) or nil)
+      (player.mod_settings["su-eil-default"].value and 1 or 0) +
+      (player.mod_settings["su-eol-default"].value and 2 or 0) or nil)
   just_destroyed = {}
   if id and id ~= 0 and entity.name ~= "entity-ghost" then
     local item = {
       name = entity.prototype.mineable_properties.products[1].name,
-      quality = entity.quality
+      quality = entity.quality,
     }
     entity = replace(entity, event.player_index, id)
     if player and player.controller_type ~= defines.controllers.remote then
@@ -289,7 +289,7 @@ local function on_destroyed(event)
   just_destroyed = {
     tick = event.tick,
     event = event.name,
-    id = splitter_ids[event.entity.name == "entity-ghost" and event.entity.ghost_name or event.entity.name]
+    id = splitter_ids[event.entity.name == "entity-ghost" and event.entity.ghost_name or event.entity.name],
   }
 end
 
@@ -300,7 +300,7 @@ script.on_event(defines.events.script_raised_destroy, on_destroyed, event_filter
 script.on_event(defines.events.on_entity_died, on_destroyed, event_filter)
 
 ---@param event EventData.on_gui_opened
-script.on_event(defines.events.on_gui_opened, function (event)
+script.on_event(defines.events.on_gui_opened, function(event)
   local entity = event.entity
   local type = entity and (entity.type == "entity-ghost" and entity.ghost_type or entity.type)
   local name = entity and (entity.name == "entity-ghost" and entity.ghost_name or entity.name)
@@ -314,35 +314,35 @@ script.on_event(defines.events.on_gui_opened, function (event)
 
     if not gui then
       -- create gui
-      gui = player.gui.relative.add{
+      gui = player.gui.relative.add {
         type = "frame",
         name = "splitter-utils-ui",
         caption = { "splitter-utils-ui.frame" },
         direction = "horizontal",
         anchor = {
           gui = defines.relative_gui_type.splitter_gui,
-          position = defines.relative_gui_position.right
-        }
+          position = defines.relative_gui_position.right,
+        },
       }
-      gui.add{
+      gui.add {
         type = "frame",
         name = "sub",
         style = "inside_shallow_frame_with_padding",
         direction = "vertical",
       }
-      gui.sub.add{
+      gui.sub.add {
         type = "checkbox",
         name = "eil",
         style = "caption_checkbox",
         caption = { "splitter-utils-ui.checkbox-eil" },
-        state = false
+        state = false,
       }
-      gui.sub.add{
+      gui.sub.add {
         type = "checkbox",
         name = "eol",
         style = "caption_checkbox",
         caption = { "splitter-utils-ui.checkbox-eol" },
-        state = false
+        state = false,
       }
     end
 
@@ -353,11 +353,11 @@ script.on_event(defines.events.on_gui_opened, function (event)
 end)
 
 ---@param event EventData.on_player_setup_blueprint
-script.on_event(defines.events.on_player_setup_blueprint, function (event)
-	local player = game.get_player(event.player_index)
-	local blueprint = player.blueprint_to_setup
+script.on_event(defines.events.on_player_setup_blueprint, function(event)
+  local player = game.get_player(event.player_index)
+  local blueprint = player.blueprint_to_setup
   -- if normally invalid
-	if not blueprint or not blueprint.valid_for_read then blueprint = player.cursor_stack end
+  if not blueprint or not blueprint.valid_for_read then blueprint = player.cursor_stack end
   -- if non existant, cancel
   local entities = blueprint and blueprint.get_blueprint_entities()
   if not entities then return end

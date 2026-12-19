@@ -28,11 +28,11 @@ end
 for _, prototype in pairs(data.raw.splitter) do
   if not blacklist[prototype.name] and not prototype.ignore_by_splitter_utils then
     base_splitters[prototype.name] = prototype.name
-    modded_splitters[prototype.name] = {[0] = prototype.name}
+    modded_splitters[prototype.name] = { [0] = prototype.name }
     splitter_ids[prototype.name] = 0
     prototype.exchange_input_lines = false
     prototype.exchange_output_lines = false
-    prototype.placeable_by = prototype.placeable_by or data.raw.item[prototype.name] and {item = prototype.name, count = 1} or nil
+    prototype.placeable_by = prototype.placeable_by or data.raw.item[prototype.name] and { item = prototype.name, count = 1 } or nil
     prototype.order = prototype.order or "splitter-[" .. prototype.name .. "]" -- default order parameter
   elseif prototype.ignore_by_splitter_utils then
     blacklist[prototype.name] = true
@@ -43,25 +43,27 @@ end
 -- find a way to avoid the race condition
 for bit, id in pairs {
   [0] = "eil",
-  "eol"
-} do for _, old_prototype in pairs(table.deepcopy(data.raw.splitter)) do
-  if not blacklist[old_prototype.name] then
-    local new_prototype = make_copy(old_prototype, id)
-    new_prototype.order = data.raw.splitter[base_splitters[old_prototype.name]].order .. "[" .. (splitter_ids[old_prototype.name] + 2^bit) .. "]"
+  "eol",
+} do
+  for _, old_prototype in pairs(table.deepcopy(data.raw.splitter)) do
+    if not blacklist[old_prototype.name] then
+      local new_prototype = make_copy(old_prototype, id)
+      new_prototype.order = data.raw.splitter[base_splitters[old_prototype.name]].order .. "[" .. (splitter_ids[old_prototype.name] + 2 ^ bit) .. "]"
 
-    if id == "eil" then
-      new_prototype.exchange_input_lines = true
-    elseif id == "eol" then
-      new_prototype.exchange_output_lines = true
+      if id == "eil" then
+        new_prototype.exchange_input_lines = true
+      elseif id == "eol" then
+        new_prototype.exchange_output_lines = true
+      end
+
+      -- save the ID and lookup
+      splitter_ids[new_prototype.name] = splitter_ids[old_prototype.name] + 2 ^ bit
+      base_splitters[new_prototype.name] = base_splitters[old_prototype.name]
+      modded_splitters[base_splitters[new_prototype.name]][splitter_ids[new_prototype.name]] = new_prototype.name
+      modded_splitters[base_splitters[new_prototype.name]][splitter_ids[new_prototype.name]] = new_prototype.name
     end
-
-    -- save the ID and lookup
-    splitter_ids[new_prototype.name] = splitter_ids[old_prototype.name] + 2^bit
-    base_splitters[new_prototype.name] = base_splitters[old_prototype.name]
-    modded_splitters[base_splitters[new_prototype.name]][splitter_ids[new_prototype.name]] = new_prototype.name
-    modded_splitters[base_splitters[new_prototype.name]][splitter_ids[new_prototype.name]] = new_prototype.name
   end
-end end
+end
 
 for _, prototype in pairs(data.raw.splitter) do
   -- set next_upgrade properly
@@ -71,29 +73,29 @@ for _, prototype in pairs(data.raw.splitter) do
     end
 
     -- update icons
-    prototype.icons = prototype.icons or {{
+    prototype.icons = prototype.icons or { {
       icon = prototype.icon,
-      icon_size = prototype.icon_size
-    }}
+      icon_size = prototype.icon_size,
+    } }
     prototype.icon = nil
     prototype.icon_size = nil
     for i = 1, 2 do
-      prototype.icons[#prototype.icons+1] = {
-        icon = ("__splitter-utils__/graphics/pips/pip-%s.png"):format(bit32.band(2^(i-1), splitter_ids[prototype.name]) ~= 0 and "green" or "red"),
+      prototype.icons[#prototype.icons + 1] = {
+        icon = ("__splitter-utils__/graphics/pips/pip-%s.png"):format(bit32.band(2 ^ (i - 1), splitter_ids[prototype.name]) ~= 0 and "green" or "red"),
         icon_size = 32,
         scale = 0.3,
-        shift = {-14, i * 6}
+        shift = { -14, i * 6 },
       }
     end
   end
 end
 
-data:extend{{
+data:extend { {
   type = "mod-data",
   name = "splitter-utils",
   data = {
     base_splitters = base_splitters,
     splitter_ids = splitter_ids,
-    modded_splitters = modded_splitters
-  }
-}}
+    modded_splitters = modded_splitters,
+  },
+} }
